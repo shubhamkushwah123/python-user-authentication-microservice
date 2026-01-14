@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Microservice - Demo UI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .hidden { display: none; }
+        .fade-in { animation: fadeIn 0.3s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <h1 class="text-xl font-semibold text-gray-900">User Microservice Demo</h1>
+                <div id="authStatus" class="flex items-center space-x-4">
+                    <span id="userEmail" class="text-sm text-gray-600"></span>
+                    <button id="logoutBtn" class="hidden px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition">Logout</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Navigation Tabs -->
+        <div class="border-b border-gray-200 mb-8">
+            <nav class="-mb-px flex space-x-8">
+                <button class="tab-btn active py-2 px-1 border-b-2 border-blue-500 font-medium text-sm text-blue-600" data-tab="register">
+                    Register
+                </button>
+                <button class="tab-btn py-2 px-1 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700 hover:border-gray-300" data-tab="login">
+                    Login
+                </button>
+                <button class="tab-btn py-2 px-1 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700 hover:border-gray-300" data-tab="profile">
+                    Profile
+                </button>
+                <button class="tab-btn py-2 px-1 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700 hover:border-gray-300" data-tab="users">
+                    Users
+                </button>
+            </nav>
+        </div>
+
+        <!-- Tab Content -->
+        <div id="tabContent">
+            <!-- Register Tab -->
+            <div id="registerTab" class="tab-content fade-in">
+                <div class="max-w-md mx-auto">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-6">Create Account</h2>
+                    <form id="registerForm" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Email</label>
+                            <input type="email" id="regEmail" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Username</label>
+                            <input type="text" id="regUsername" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">First Name</label>
+                            <input type="text" id="regFirstName" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Last Name</label>
+                            <input type="text" id="regLastName" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Password</label>
+                            <input type="password" id="regPassword" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <button type="submit" class="w-full py-2 px-4 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition">
+                            Register
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Login Tab -->
+            <div id="loginTab" class="tab-content hidden">
+                <div class="max-w-md mx-auto">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-6">Sign In</h2>
+                    <form id="loginForm" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Email or Username</label>
+                            <input type="text" id="loginIdentifier" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Password</label>
+                            <input type="password" id="loginPassword" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <button type="submit" class="w-full py-2 px-4 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition">
+                            Login
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Profile Tab -->
+            <div id="profileTab" class="tab-content hidden">
+                <div class="max-w-2xl mx-auto">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-6">My Profile</h2>
+                    <div id="profileContent" class="bg-white shadow rounded-lg p-6">
+                        <p class="text-gray-500">Please login to view your profile.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Users Tab -->
+            <div id="usersTab" class="tab-content hidden">
+                <div class="max-w-4xl mx-auto">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-6">All Users</h2>
+                    <div id="usersContent" class="bg-white shadow rounded-lg">
+                        <div class="p-6">
+                            <p class="text-gray-500">Please login to view users.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Messages -->
+        <div id="messageContainer" class="fixed top-4 right-4 z-50"></div>
+    </main>
+
+    <script>
+        const API_BASE = 'http://localhost:8000/api/v1';
+        let currentToken = localStorage.getItem('token');
+        let currentUser = null;
+
+        // Tab switching
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tab = btn.dataset.tab;
+                switchTab(tab);
+            });
+        });
+
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+            });
+            
+            // Remove active state from all buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active', 'border-blue-500', 'text-blue-600');
+                btn.classList.add('border-transparent', 'text-gray-500');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName + 'Tab').classList.remove('hidden');
+            
+            // Activate button
+            const activeBtn = document.querySelector(`[data-tab="${tabName}"]`);
+            activeBtn.classList.add('active', 'border-blue-500', 'text-blue-600');
+            activeBtn.classList.remove('border-transparent', 'text-gray-500');
+        }
+
+        // Message handling
+        function showMessage(message, type = 'info') {
+            const container = document.getElementById('messageContainer');
+            const messageEl = document.createElement('div');
+            
+            const bgColor = type === 'success' ? 'bg-green-500' : 
+                           type === 'error' ? 'bg-red-500' : 
+                           type === 'warning' ? 'bg-yellow-500' : 'bg-blue-500';
+            
+            messageEl.className = `${bgColor} text-white px-6 py-3 rounded-lg shadow-lg mb-2 fade-in`;
+            messageEl.textContent = message;
+            
+            container.appendChild(messageEl);
+            
+            setTimeout(() => {
+                messageEl.remove();
+            }, 5000);
+        }
+
+        // API calls
+        async function apiCall(endpoint, options = {}) {
+            const url = `${API_BASE}${endpoint}`;
+            const config = {
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...(currentToken && { 'Authorization': `Bearer ${currentToken}` })
+                },
+                ...options
+            };
+            
+            try {
+                const response = await fetch(url, config);
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.detail || 'API request failed');
+                }
+                
+                return data;
+            } catch (error) {
+                console.error('API Error:', error);
+                throw error;
+            }
+        }
+
+        // Registration
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const userData = {
+                email: document.getElementById('regEmail').value,
+                username: document.getElementById('regUsername').value,
+                first_name: document.getElementById('regFirstName').value,
+                last_name: document.getElementById('regLastName').value,
+                password: document.getElementById('regPassword').value
+            };
+            
+            try {
+                await apiCall('/auth/register', {
+                    method: 'POST',
+                    body: JSON.stringify(userData)
+                });
+                
+                showMessage('Registration successful! Please login.', 'success');
+                document.getElementById('registerForm').reset();
+                switchTab('login');
+            } catch (error) {
+                showMessage(error.message, 'error');
+            }
+        });
+
+        // Login
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const loginData = {
+                username_or_email: document.getElementById('loginIdentifier').value,
+                password: document.getElementById('loginPassword').value
+            };
+            
+            try {
+                const tokenData = await apiCall('/auth/login', {
+                    method: 'POST',
+                    body: JSON.stringify(loginData)
+                });
+                
+                currentToken = tokenData.access_token;
+                localStorage.setItem('token', currentToken);
+                
+                await updateAuthStatus();
+                showMessage('Login successful!', 'success');
+                switchTab('profile');
+                document.getElementById('loginForm').reset();
+            } catch (error) {
+                showMessage(error.message, 'error');
+            }
+        });
+
+        // Logout
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            currentToken = null;
+            currentUser = null;
+            localStorage.removeItem('token');
+            updateAuthStatus();
+            showMessage('Logged out successfully', 'info');
+            switchTab('login');
+        });
+
+        // Update auth status
+        async function updateAuthStatus() {
+            const userEmail = document.getElementById('userEmail');
+            const logoutBtn = document.getElementById('logoutBtn');
+            
+            if (currentToken) {
+                try {
+                    currentUser = await apiCall('/users/me');
+                    userEmail.textContent = currentUser.email;
+                    logoutBtn.classList.remove('hidden');
+                    
+                    // Update profile and users tabs
+                    updateProfile();
+                    updateUsers();
+                } catch (error) {
+                    // Token invalid, clear it
+                    currentToken = null;
+                    localStorage.removeItem('token');
+                    updateAuthStatus();
+                }
+            } else {
+                userEmail.textContent = '';
+                logoutBtn.classList.add('hidden');
+                currentUser = null;
+                
+                // Clear profile and users tabs
+                document.getElementById('profileContent').innerHTML = '<p class="text-gray-500">Please login to view your profile.</p>';
+                document.getElementById('usersContent').innerHTML = '<div class="p-6"><p class="text-gray-500">Please login to view users.</p></div>';
+            }
+        }
+
+        // Update profile display
+        function updateProfile() {
+            if (!currentUser) return;
+            
+            const profileContent = document.getElementById('profileContent');
+            profileContent.innerHTML = `
+                <div class="space-y-4">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="text-sm font-medium text-gray-500">ID</label>
+                            <p class="text-gray-900">${currentUser.id}</p>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-500">Username</label>
+                            <p class="text-gray-900">${currentUser.username}</p>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-500">Email</label>
+                            <p class="text-gray-900">${currentUser.email}</p>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-500">Status</label>
+                            <p class="text-gray-900">${currentUser.is_active ? 'Active' : 'Inactive'}</p>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-500">Verified</label>
+                            <p class="text-gray-900">${currentUser.is_verified ? 'Yes' : 'No'}</p>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-500">Member Since</label>
+                            <p class="text-gray-900">${new Date(currentUser.created_at).toLocaleDateString()}</p>
+                        </div>
+                    </div>
+                    ${currentUser.first_name || currentUser.last_name ? `
+                    <div>
+                        <label class="text-sm font-medium text-gray-500">Name</label>
+                        <p class="text-gray-900">${currentUser.first_name || ''} ${currentUser.last_name || ''}</p>
+                    </div>
+                    ` : ''}
+                    ${currentUser.bio ? `
+                    <div>
+                        <label class="text-sm font-medium text-gray-500">Bio</label>
+                        <p class="text-gray-900">${currentUser.bio}</p>
+                    </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        // Update users list
+        async function updateUsers() {
+            if (!currentToken) return;
+            
+            try {
+                const users = await apiCall('/users/?limit=50');
+                const usersContent = document.getElementById('usersContent');
+                
+                usersContent.innerHTML = `
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Username</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Created</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                ${users.map(user => `
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${user.id}</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${user.username}</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${user.email}</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${user.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+                                                ${user.is_active ? 'Active' : 'Inactive'}
+                                            </span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${new Date(user.created_at).toLocaleDateString()}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } catch (error) {
+                document.getElementById('usersContent').innerHTML = `
+                    <div class="p-6">
+                        <p class="text-red-500">Error loading users: ${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Initialize
+        updateAuthStatus();
+    </script>
+</body>
+</html>
